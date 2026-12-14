@@ -105,18 +105,26 @@
 
   <div class="card">
     <h2>How switching works</h2>
-    <p>There's no physical button or screen on the official dev board, so switching firmware is done over serial:</p>
+    <p>There's no physical button or screen on the official dev board, so switching firmware is done over serial — either with the included <strong>WiFi Combo Select</strong> Flipper app (a proper on-device menu), or manually:</p>
     <ol>
-      <li>Open the <strong>UART Terminal</strong> app on your Flipper Zero (built-in).</li>
-      <li>On boot, the selector menu prints over UART for about 8 seconds — type <code>0</code>, <code>1</code>, or <code>2</code> (or wait, and it boots your last choice).</li>
+      <li>Open the <strong>UART Terminal</strong> app on your Flipper Zero (built-in) — or install <code>combo_select.fap</code> for a menu-driven version.</li>
+      <li>On boot, the selector menu prints over UART for about 8 seconds — type <code>1</code>, <code>2</code>, or <code>3</code> (or wait, and it boots your last choice).</li>
       <li>While any firmware is running, type <code>+++MENU+++</code> at any time to jump straight back to the menu — no re-flash needed.</li>
     </ol>
     <table>
       <tr><th>Key</th><th>Firmware</th><th>Slot</th></tr>
-      <tr><td><code>0</code></td><td>ESP32 Marauder v1.21.1</td><td>ota_0</td></tr>
-      <tr><td><code>1</code></td><td>FlipperHTTP</td><td>ota_1</td></tr>
-      <tr><td><code>2</code></td><td>wol-flipper (Wake-on-LAN)</td><td>ota_2</td></tr>
+      <tr><td><code>1</code></td><td>ESP32 Marauder v1.21.1</td><td>ota_0</td></tr>
+      <tr><td><code>2</code></td><td>FlipperHTTP</td><td>ota_1</td></tr>
+      <tr><td><code>3</code></td><td>wol-flipper (Wake-on-LAN)</td><td>ota_2</td></tr>
     </table>
+  </div>
+
+  <div class="card">
+    <h2>WiFi Combo Select — companion Flipper app</h2>
+    <p>Instead of typing into a terminal, install <code>flipper-app/combo_select.fap</code> on your Flipper Zero (copy it to <code>SD Card/apps/GPIO/</code>, or sideload with qFlipper). It gives you a real menu — pick a firmware, it sends <code>+++MENU+++</code> for you, waits for the board to reboot into its selector, then sends the right key automatically.</p>
+    <div class="note">
+      This is a Flipper Zero app (.fap), installed alongside your existing firmware — it does not replace or modify your Flipper's firmware in any way.
+    </div>
   </div>
 
   <div class="card">

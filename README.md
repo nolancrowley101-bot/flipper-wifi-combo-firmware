@@ -29,11 +29,15 @@ spiffs     0x3B0000  320 KB  shared settings storage
 On boot, the selector prints a menu over the same UART link the Flipper's **UART Terminal** app already uses:
 
 1. Power on / reset the board — a menu lists the three firmwares.
-2. Type `0`, `1`, or `2` and press enter, or wait ~8 seconds to boot whatever you picked last time.
+2. Type `1`, `2`, or `3` and press enter, or wait ~8 seconds to boot whatever you picked last time.
 3. That firmware then runs exactly as it would standalone.
 4. At any time, type `+++MENU+++` over serial to jump straight back to the selector — `esp_ota_set_boot_partition()` + `esp_restart()`, no re-flashing.
 
 Each upstream firmware is built from its **unmodified official source**, with one `#include` and a small sentinel check added to its serial command parser — see [`patches/`](patches/) for the exact diffs. Marauder and FlipperHTTP share one SPIFFS partition safely (different settings filenames, no collision).
+
+### WiFi Combo Select — companion Flipper app
+
+Typing into a terminal app works, but [`flipper-app/combo_select.fap`](flipper-app/) gives you a real on-device menu instead. Build it with [ufbt](https://github.com/flipperdevices/flipperzero-ufbt) (`ufbt` from inside `flipper-app/`) or grab the prebuilt `flipper-app/combo_select.fap`, then copy it to `SD Card/apps/GPIO/` on your Flipper (or sideload with qFlipper). Pick a firmware from its menu and it sends `+++MENU+++`, waits for the board to reboot into its selector, then sends the matching key (`1`/`2`/`3`) for you — same UART pins and protocol as above. It's a plain `.fap` app installed alongside your existing Flipper firmware; it doesn't touch the firmware itself.
 
 ## Flashing
 
@@ -68,6 +72,7 @@ After flashing, the board boots straight into the selector (a fresh flash leaves
 ```
 index.html, manifest.json   — the web flasher (GitHub Pages root)
 firmware/                   — prebuilt, size-verified binaries for all three firmwares + selector
+flipper-app/                — WiFi Combo Select, the companion Flipper Zero app (.fap) + source
 patches/                    — the few lines added to each upstream source, as unified diffs
 combo/                      — ComboSelector.h / .cpp, the shared "return to menu" glue code
 selector/                   — selector.ino, the factory-partition menu app source
@@ -84,15 +89,16 @@ Each firmware is built from its own upstream repo with the patch in `patches/` a
 3. Copy the matching `ComboSelector.h`/`.cpp` from `combo/` into the project (same folder as its main source file).
 4. Build with that project's normal toolchain (Arduino-CLI for Marauder/FlipperHTTP, PlatformIO for wol-flipper), using `partitions/combo_partitions.csv` as the partition table.
 5. The selector app (`selector/selector.ino`) builds standalone with Arduino-CLI against the same partition table, targeting the `factory` slot.
+6. The companion Flipper app builds standalone: `cd flipper-app && ufbt` (needs [ufbt](https://github.com/flipperdevices/flipperzero-ufbt)); outputs `dist/combo_select.fap`.
 
 ## Caveats
 
-- Built and size-verified by compiling each firmware from source; not flashed or tested on physical hardware as part of this repo.
+- Built and size-verified by compiling each firmware and app from source; not flashed or tested on physical hardware as part of this repo.
 - Third-party firmware is unmodified upstream logic — only the menu-return sentinel was added. Bugs in Marauder, FlipperHTTP, or wol-flipper themselves are upstream issues.
 
 ## License
 
-This repo's own code (selector app, `ComboSelector` glue, build scripts, web flasher) is MIT-licensed — see [`LICENSE`](LICENSE).
+This repo's own code (selector app, `ComboSelector` glue, the WiFi Combo Select Flipper app, web flasher) is MIT-licensed — see [`LICENSE`](LICENSE).
 
 The bundled binaries are compiled from unmodified upstream sources, all MIT-licensed:
 [ESP32Marauder](https://github.com/justcallmekoko/ESP32Marauder) (© Justin Kramer / Just Call Me Koko),

@@ -1,2 +1,4 @@
 *.bin binary
+*.fap binary
+*.png binary
 *.patch -text

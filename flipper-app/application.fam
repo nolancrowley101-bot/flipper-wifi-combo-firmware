@@ -1,0 +1,14 @@
+App(
+    appid="combo_select",
+    name="WiFi Combo Select",
+    apptype=FlipperAppType.EXTERNAL,
+    entry_point="combo_select_app",
+    stack_size=2 * 1024,
+    fap_category="GPIO",
+    fap_version="1.0",
+    fap_icon="combo_select.png",
+    fap_description="Pick which firmware (Marauder / FlipperHTTP / WoL) the WiFi Dev Board boots into, over UART.",
+    fap_author="nolancrowley101-bot",
+    fap_weburl="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware",
+    fap_icon_assets="images",
+)
