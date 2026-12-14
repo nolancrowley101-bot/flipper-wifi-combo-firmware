@@ -1,0 +1,24 @@
+diff --git a/esp32_marauder/CommandLine.cpp b/esp32_marauder/CommandLine.cpp
+index 971c6dd..58338b4 100644
+--- a/esp32_marauder/CommandLine.cpp
++++ b/esp32_marauder/CommandLine.cpp
+@@ -1,6 +1,7 @@
+ #include "CommandLine.h"
+ #include "SdStreamProtocol.h"
+ #include "mbedtls/base64.h"
++#include "ComboSelector.h"
+ 
+ // GCOVR_EXCL_START -- serial protocol output depends on Arduino Serial.
+ namespace {
+@@ -83,6 +84,11 @@ String CommandLine::getSerialInput() {
+ void CommandLine::main(uint32_t currentTime) {
+   String input = this->getSerialInput();
+ 
++  if (input == "+++MENU+++") {
++    comboReturnToMenu();
++    return;
++  }
++
+   this->runCommand(input);
+ 
+   if (input != "")

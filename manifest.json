@@ -1,0 +1,18 @@
+{
+  "name": "Flipper Zero WiFi Dev Board — Combo Firmware",
+  "version": "1.0.0",
+  "new_install_prompt_erase": true,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S2",
+      "parts": [
+        { "path": "firmware/combo_bootloader.bin", "offset": 4096 },
+        { "path": "firmware/combo_partitions.bin", "offset": 32768 },
+        { "path": "firmware/selector_factory.bin", "offset": 65536 },
+        { "path": "firmware/marauder_ota0.bin", "offset": 393216 },
+        { "path": "firmware/flipperhttp_ota1.bin", "offset": 1769472 },
+        { "path": "firmware/wol_ota2.bin", "offset": 3145728 }
+      ]
+    }
+  ]
+}

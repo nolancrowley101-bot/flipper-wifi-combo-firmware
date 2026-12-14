@@ -1,0 +1,26 @@
+diff --git a/src/flipper-http/FlipperHTTP.cpp b/src/flipper-http/FlipperHTTP.cpp
+index 96d92b6..c1ab4c5 100644
+--- a/src/flipper-http/FlipperHTTP.cpp
++++ b/src/flipper-http/FlipperHTTP.cpp
+@@ -11,6 +11,7 @@ Updated: 2026-06-04
+ #include "wifi_deauth.hpp"
+ #include "common.hpp"
+ #include "command.hpp"
++#include "ComboSelector.h"
+ 
+ // Load WiFi settings
+ bool FlipperHTTP::loadWiFi()
+@@ -163,6 +164,13 @@ void FlipperHTTP::loop()
+     {
+         // Read the incoming serial data until newline
+         String _data = this->uart->readSerialLine();
++
++        if (_data == "+++MENU+++")
++        {
++            comboReturnToMenu();
++            return;
++        }
++
+         CommandType commandType = commandFromString(_data);
+         if (commandType == COMMAND_TYPE_UNKNOWN)
+         {

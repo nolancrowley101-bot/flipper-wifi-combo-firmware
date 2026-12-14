@@ -1,0 +1,19 @@
+Flipper Zero WiFi Dev Board - Combo Firmware (Marauder v1.21.1 + FlipperHTTP + WoL)
+=====================================================================================
+ESP32-S2-WROVER, 4MB flash. Flash each file below at its exact offset.
+
+  File                    Offset      Size (bytes)   Slot
+  ----------------------  ----------  -------------  -----------------------------
+  combo_bootloader.bin    0x1000      14,720         2nd-stage bootloader
+  combo_partitions.bin    0x8000      3,072          partition table
+  selector_factory.bin    0x10000     248,144        factory (menu selector)
+  marauder_ota0.bin       0x60000     1,116,624      ota_0  (ESP32 Marauder v1.21.1)
+  flipperhttp_ota1.bin    0x1B0000    1,115,280      ota_1  (FlipperHTTP)
+  wol_ota2.bin            0x300000    662,864        ota_2  (wol-flipper / Wake-on-LAN)
+
+  (spiffs data partition at 0x3B0000, 327,680 bytes - leave unformatted/blank;
+   Marauder and FlipperHTTP format it themselves on first boot)
+
+No otadata image is included/needed: on first boot after flashing, otadata is
+blank, so the ROM bootloader boots the "factory" partition (the selector) by
+default, which is exactly the desired startup behavior.

@@ -1,0 +1,60 @@
+diff --git a/esp32/partitions.csv b/esp32/partitions.csv
+index d6075c4..2966e8e 100644
+--- a/esp32/partitions.csv
++++ b/esp32/partitions.csv
+@@ -1,6 +1,4 @@
+-# Single factory app, no OTA. Keeps the layout to three flashable files and
+-# removes the need for boot_app0.bin at 0xe000.
+-# Name,     Type, SubType,  Offset,   Size,     Flags
+-nvs,        data, nvs,      0x9000,   0x5000,
+-phy_init,   data, phy,      0xe000,   0x1000,
+-factory,    app,  factory,  0x10000,  0x300000,
++# Name,   Type, SubType, Offset,  Size,     Flags
++nvs,      data, nvs,     0x9000,  0x5000,
++factory,  app,  factory, 0x10000, 0xB0000,
++spiffs,   data, spiffs,  0xC0000, 0x10000,
+diff --git a/esp32/platformio.ini b/esp32/platformio.ini
+index 9b3f6f3..8af470c 100644
+--- a/esp32/platformio.ini
++++ b/esp32/platformio.ini
+@@ -12,7 +12,7 @@
+ build_dir = ${sysenv.TEMP}/wol-flipper-esp/build
+ 
+ [env:wifi_devboard]
+-platform = espressif32
++platform = espressif32@6.9.0
+ board = esp32-s2-saola-1
+ framework = arduino
+ 
+@@ -21,6 +21,7 @@ board_build.f_cpu = 240000000L
+ board_build.flash_mode = dio
+ board_build.partitions = partitions.csv
+ board_upload.flash_size = 4MB
++board_upload.maximum_size = 720896
+ 
+ ; UART0 (GPIO43 TX / GPIO44 RX) is what the Flipper header is wired to,
+ ; so keep Serial on the hardware UART and off the native USB CDC.
+diff --git a/esp32/src/main.cpp b/esp32/src/main.cpp
+index 14babd5..d130867 100644
+--- a/esp32/src/main.cpp
++++ b/esp32/src/main.cpp
+@@ -52,6 +52,7 @@
+ #include <Arduino.h>
+ #include <WiFi.h>
+ #include <WiFiUdp.h>
++#include "ComboSelector.h"
+ 
+ #define WOL_FW_VERSION  9
+ #define LINE_MAX        320
+@@ -423,6 +424,11 @@ static void handle_wol(char** fields, size_t count) {
+ }
+ 
+ static void handle_line(char* buf) {
++    if (!strcmp(buf, "+++MENU+++")) {
++        comboReturnToMenu();
++        return;
++    }
++
+     char* fields[MAX_FIELDS];
+     size_t count = split_fields(buf, fields, MAX_FIELDS);
+ 
