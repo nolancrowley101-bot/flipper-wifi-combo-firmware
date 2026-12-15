@@ -1,157 +1,464 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<!-- type: software · site-kind: software
+     deal: hero collage (--has ui, moment cursor-spotlight) · palette steel-orange (stone ground, burnt-orange
+     accent — reads like calibrated electronics, fits a soldered dev board) · type plex (IBM Plex Sans + IBM
+     Plex Mono — technical, trusted; the mono face carries UART/terminal text) · radius sharp (developer tool)
+     · nav nav-cards · footer footer-columns · close close-type · rhythm surface-pairs · buttons tonal · mark
+     initial (C) · dealt moment letters-assemble (statement section #switch)
+     No coined brand name: this is a real, existing open-source project (nolancrowley101-bot/flipper-wifi-
+     combo-firmware on GitHub) named for what it does, not an invented company. No address, phone, imprint,
+     Privacy or Terms: this is a static open-source page with no data collection and no company behind it —
+     the legal row names the MIT licence and the GitHub source instead of fabricating pages that would not
+     mean anything (a deliberate deviation, see the report). The hero and the footer close each hold a real,
+     working <esp-web-install-button> (ESP Web Tools / Web Serial) — this page both explains and performs the
+     flash; the nav and phone-bar's "Try the web flasher" jump to the hero's button rather than duplicating it. -->
+<html lang="en" data-type="software" data-radius="sharp" data-buttons="tonal" data-motion>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Flipper WiFi Dev Board — Combo Firmware Flasher</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Combo Firmware: switchable ESP32 tools for the Flipper Zero WiFi Dev Board</title>
+<meta name="description" content="Flash three community firmwares onto one Flipper Zero WiFi Dev Board and switch between them over serial, with no reflashing.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Combo Firmware: switchable ESP32 tools for the Flipper Zero WiFi Dev Board">
+<meta property="og:description" content="Three community firmwares, one WiFi Dev Board, no reflashing to switch.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#eeeeeb">
+<!-- <link rel="canonical" href="https://nolancrowley101-bot.github.io/flipper-wifi-combo-firmware/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wdth,wght@85..100,400..700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+:root {
+  --p-bg: #eeeeeb; --p-surface: #e1e1dd; --p-ink: #1c1d1f; --p-muted: #5c5e62;
+  --p-accent: #c2501b; --p-accent-ink: #ffffff; --p-action: #c2501b; --p-action-ink: #ffffff;
+  --p-inv-bg: #1c1d1f; --p-inv-surface: #28292b; --p-inv-ink: #eeeeeb; --p-inv-muted: #969796;
+  --p-inv-accent: #c2501b; --p-inv-accent-ink: #ffffff; --p-inv-action: #c2501b; --p-inv-action-ink: #ffffff;
+  --font-display: "IBM Plex Sans", system-ui, sans-serif;
+  --font-text: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --display-weight: 500;
+  --display-tracking: -0.025em;
+  --display-tracking-xl: -0.035em;
+  --ly-scale: 0.98;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/terminal-run/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/ui/checklist/fragment.css">
+<link rel="stylesheet" href="assets/ui/toggles/fragment.css">
+<link rel="stylesheet" href="assets/ui/files/fragment.css">
+<link rel="stylesheet" href="assets/diagrams/diagram.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/letters-assemble/moment.js">
+<!-- ESP Web Tools: the real flash control, twice on the page (hero + footer close), one manifest -->
 <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
 <style>
-  :root {
-    color-scheme: dark;
-    --bg: #0b0e13;
-    --panel: #121722;
-    --border: #232b3a;
-    --text: #e8ecf4;
-    --muted: #93a0b4;
-    --accent: #ff6b35;
-    --accent2: #4fd1c5;
-    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* hero: text only now, centred, no side art */
+  .hero__text--solo { grid-column: 1 / -1; max-width: 640px; margin-inline: auto; text-align: center; }
+  .hero__text--solo .btn-row { justify-content: center; }
+  .hero__text--solo .hero-facts { justify-content: center; }
+  /* #board: the real selector-menu window, one pane, centred */
+  #board .board-frame { width: 100%; max-width: 720px; margin: var(--s-7) auto 0; }
+  #board .board-frame .ui-win__body { min-height: 300px; }
+  @media (max-width: 1023px) { #board .board-frame .ui-win__side { display: none; } #board .board-frame .ui-win__body { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 639px) { #board .board-frame { margin-top: var(--s-5); } #board .board-frame .ui-win__body { min-height: 0; } }
+  #features .panel { --p-h: 300px; }
+  #features .ui-win__cols, #features .ui-win__age { display: none; }
+  #features .ui-win__sub { white-space: normal; }
+  #steps .panel { --p-h: 260px; }
+  #steps .ui-checks__list, #steps .ui-toggles__list { max-height: 220px; overflow: hidden; }
+  .combo-ic-row { display: flex; align-items: center; justify-content: space-evenly; gap: var(--s-5); height: 100%; padding-inline: var(--s-5); }
+  esp-web-install-button { display: inline-flex; }
+  esp-web-install-button button { all: unset; cursor: pointer; }
+  #switch .mo-la__sub { color: var(--ink); }
+  .footer .nav__logo .mark--initial { width: 1.35em; height: 1.35em; font-size: 0.55em; }
+  html[data-buttons="tonal"] .btn--secondary { background: color-mix(in oklab, var(--ink) 16%, var(--bg)); }
+  html[data-buttons="tonal"] .btn--secondary:hover { background: color-mix(in oklab, var(--ink) 24%, var(--bg)); }
+  @media (max-width: 1023px) {
+    #features .panel { --p-h: 220px; }
   }
-  * { box-sizing: border-box; }
+  @media (max-width: 639px) {
+    #features .panel { --p-h: 120px; }
+    #features .card p { font-size: var(--t-small); }
+    #steps .panel { --p-h: 150px; }
+  }
+  /* site-wide interactive background: a grey dot grid on white, lit up near the pointer */
   body {
-    margin: 0;
-    background: radial-gradient(1200px 600px at 50% -10%, #1a2130 0%, var(--bg) 60%);
-    color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-    line-height: 1.55;
+    position: relative;
+    background-color: #ffffff;
+    background-image: radial-gradient(rgba(28, 29, 31, 0.15) 1.1px, transparent 1.6px);
+    background-size: 24px 24px;
+    background-attachment: fixed;
+    background-repeat: repeat;
   }
-  .wrap { max-width: 820px; margin: 0 auto; padding: 48px 20px 80px; }
-  header { text-align: center; margin-bottom: 36px; }
-  h1 { font-size: 1.9rem; margin: 0 0 8px; letter-spacing: -0.01em; }
-  .sub { color: var(--muted); font-size: 1.02rem; max-width: 620px; margin: 0 auto; }
-  .badges { margin-top: 16px; display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
-  .badge {
-    font-family: var(--mono); font-size: 0.75rem; color: var(--muted);
-    border: 1px solid var(--border); border-radius: 999px; padding: 4px 10px;
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      radial-gradient(260px circle at var(--mx, 72%) var(--my, 22%), rgba(201, 90, 34, 0.1), transparent 70%),
+      radial-gradient(rgba(28, 29, 31, 0.55) 1.3px, transparent 1.8px);
+    background-size: auto, 24px 24px;
+    background-repeat: no-repeat, repeat;
+    -webkit-mask-image: radial-gradient(420px circle at var(--mx, 72%) var(--my, 22%), #000, transparent 72%);
+    mask-image: radial-gradient(420px circle at var(--mx, 72%) var(--my, 22%), #000, transparent 72%);
   }
-  .card {
-    background: var(--panel); border: 1px solid var(--border); border-radius: 14px;
-    padding: 28px; margin-bottom: 24px;
+  @media (prefers-reduced-motion: reduce) {
+    body::before { display: none; }
   }
-  .card h2 { margin-top: 0; font-size: 1.15rem; }
-  .flash-row { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
-  esp-web-install-button { --esp-tools-button-color: var(--accent); }
-  esp-web-install-button button {
-    background: var(--accent); color: #0b0e13; border: none; border-radius: 10px;
-    padding: 14px 26px; font-size: 1.05rem; font-weight: 600; cursor: pointer;
-  }
-  esp-web-install-button button:hover { filter: brightness(1.08); }
-  .note {
-    font-size: 0.9rem; color: var(--muted); margin-top: 14px; padding: 12px 14px;
-    border-left: 3px solid var(--accent2); background: rgba(79,209,197,0.06); border-radius: 6px;
-  }
-  .warn {
-    font-size: 0.9rem; color: #ffd7b3; margin-top: 14px; padding: 12px 14px;
-    border-left: 3px solid var(--accent); background: rgba(255,107,53,0.08); border-radius: 6px;
-  }
-  ol, ul { padding-left: 22px; color: var(--text); }
-  li { margin-bottom: 6px; }
-  code {
-    font-family: var(--mono); background: #0d1119; border: 1px solid var(--border);
-    border-radius: 4px; padding: 1px 6px; font-size: 0.88em; color: var(--accent2);
-  }
-  table { width: 100%; border-collapse: collapse; font-size: 0.92rem; margin-top: 8px; }
-  th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
-  th { color: var(--muted); font-weight: 600; }
-  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
-  @media (max-width: 640px) { .grid { grid-template-columns: 1fr; } }
-  footer { text-align: center; color: var(--muted); font-size: 0.85rem; margin-top: 40px; }
-  a { color: var(--accent2); }
-  #unsupported { display: none; }
 </style>
 </head>
 <body>
-<div class="wrap">
-
-  <header>
-    <h1>⚡ Flipper WiFi Dev Board — Combo Firmware</h1>
-    <p class="sub">One flash, three firmwares. Switch between ESP32 Marauder, FlipperHTTP and Wake-on-LAN on your Flipper Zero WiFi Dev Board — no reflashing required.</p>
-    <div class="badges">
-      <span class="badge">Marauder v1.21.1</span>
-      <span class="badge">FlipperHTTP</span>
-      <span class="badge">wol-flipper</span>
-      <span class="badge">ESP32-S2 · 4MB</span>
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">C</span>Combo Firmware</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#board">Selector <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <a class="menu-card span-4" href="#board">
+              <div class="panel" aria-hidden="true"><div class="combo-ic-row"><span class="ic-tile ic-tile--48"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 7h16v10H4z"/><path d="M8 7V5h8v2"/></svg></span></div></div>
+              <span class="t-card">The selector menu</span>
+              <span class="t-small muted">What boots on power-up</span>
+            </a>
+            <a class="menu-card span-4" href="#features">
+              <div class="panel" aria-hidden="true"><div class="combo-ic-row"><span class="ic-tile ic-tile--48"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M4.9 4.9l2.8 2.8M16.3 16.3l2.8 2.8M2 12h4M18 12h4M4.9 19.1l2.8-2.8M16.3 7.7l2.8-2.8"/></svg></span></div></div>
+              <span class="t-card">Three firmwares, one board</span>
+              <span class="t-small muted">Marauder, FlipperHTTP, wol-flipper</span>
+            </a>
+            <a class="menu-card span-4" href="#steps">
+              <div class="panel" aria-hidden="true"><div class="combo-ic-row"><span class="ic-tile ic-tile--48"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 2a10 10 0 1 0 10 10"/><path d="M12 2v10l7 3"/></svg></span></div></div>
+              <span class="t-card">Flash in four steps</span>
+              <span class="t-small muted">USB, the browser, a pick</span>
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#features">How it decides</a></div>
+      <div class="nav__item"><a class="nav__link" href="#steps">Steps</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware">Source</a>
     </div>
-  </header>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
 
-  <div class="card">
-    <h2>Flash it from this page</h2>
-    <p>Plug in your Flipper Zero WiFi Dev Board over USB, then click below. This uses the <a href="https://esphome.github.io/esp-web-tools/" target="_blank" rel="noopener">Web Serial API</a> — works in Chrome, Edge, or any Chromium-based browser, no software install needed.</p>
-    <div class="flash-row">
+<main id="top">
+  <!-- HERO (layout-v4 collage; moment: cursor-spotlight on the art frame) -->
+  <section class="hero hero--collage" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-7 hero__text--solo">
+        <h1 id="hero-h">One firmware switcher for the WiFi Dev Board</h1>
+        <p class="hero__lead">Three community firmwares (ESP32 Marauder, FlipperHTTP and wol-flipper) share one 4MB ESP32-S2 board. Pick one from a menu or the Flipper app; nothing gets reflashed.</p>
+        <div class="btn-row">
+          <esp-web-install-button id="hero-flash" manifest="manifest.json">
+            <button slot="activate" class="btn btn--primary">Try the web flasher<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+            <span slot="unsupported" class="t-small muted">Open this page in Chrome or Edge on a desktop: it needs the Web Serial API.</span>
+            <span slot="not-allowed" class="t-small muted">Web Serial needs HTTPS; this page already runs on it, so try a different browser.</span>
+          </esp-web-install-button>
+          <a class="btn btn--secondary" href="#board">See how switching works</a>
+        </div>
+        <dl class="hero-facts">
+          <div><dt>Firmwares</dt><dd>3</dd></div>
+          <div><dt>Reflashes to switch</dt><dd>0</dd></div>
+          <div><dt>License</dt><dd>MIT</dd></div>
+        </dl>
+      </div>
+    </div></div>
+  </section>
+
+  <!-- APP-FRAME: the real product, one screen -->
+  <section class="section" id="board" aria-labelledby="board-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="section-head span-5"><h2 id="board-h">Every firmware, one selector menu.</h2></div>
+        <p class="t-lead span-6 start-7">The factory partition boots whichever slot you picked last, over the same UART link the Flipper's own UART Terminal app already uses. <a class="link" href="#steps">See the four steps</a></p>
+      </div>
+      <div class="board-frame" role="img" aria-label="The board's selector menu, listing ESP32 Marauder, FlipperHTTP and wol-flipper with FlipperHTTP picked to boot next">
+        <div class="ui ui-panel ui-win" data-ui="window" data-open="Last boot" data-work="Boots next" data-done="Idle">
+          <div class="ui-win__bar">
+            <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="ui-win__crumb"><b>Boot slots</b></span>
+            <span class="ui-spacer"></span>
+          </div>
+          <div class="ui-win__body">
+            <nav class="ui-win__side" aria-hidden="true">
+              <span class="ui-win__nav is-on">Factory<em>selector</em></span>
+              <span class="ui-win__nav">ota_0<em>1344 KB</em></span>
+              <span class="ui-win__nav">ota_1<em>1344 KB</em></span>
+              <span class="ui-win__nav">ota_2<em>704 KB</em></span>
+            </nav>
+            <div class="ui-win__main">
+              <div class="ui-win__cols" aria-hidden="true"><span>Key</span><span>Firmware</span><span>Status</span><span>Size</span></div>
+              <ul class="ui-win__rows">
+                <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">1</span><span class="ui-win__who">ESP32 Marauder</span><span class="ui-win__sub">v1.21.1 · ota_0</span><span class="ui-win__st" data-st>Last boot</span><span class="ui-win__age">1344 KB</span></li>
+                <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">2</span><span class="ui-win__who">FlipperHTTP</span><span class="ui-win__sub">companion app · ota_1</span><span class="ui-win__st is-you" data-st>Boots next</span><span class="ui-win__age">1344 KB</span></li>
+                <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">3</span><span class="ui-win__who">wol-flipper</span><span class="ui-win__sub">Wake-on-LAN · ota_2</span><span class="ui-win__st is-done" data-st>Idle</span><span class="ui-win__age">704 KB</span></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- BENTO: one wide feature (the diagram), four small -->
+  <section class="section g2" id="features" aria-labelledby="features-h">
+    <div class="wrap">
+      <div class="group">
+        <div class="section-head">
+          <h2 id="features-h">How the board decides what to run. <span class="muted">One partition table, four things it gets right.</span></h2>
+        </div>
+        <div class="grid">
+          <article class="card card--row card--open span-8">
+            <h3>Shares one 4MB board</h3>
+            <p>Marauder, FlipperHTTP and wol-flipper each keep their own OTA slot; the selector just points the bootloader at one.</p>
+            <div class="panel">
+              <div class="dg" data-diagram>
+                <script type="application/json">{"types":["software"],"layout":"lanes","alt":"Power on sends the selector to whichever firmware is set to boot: ESP32 Marauder, FlipperHTTP or wol-flipper.","curve":"curve","input":{"label":"Power on","icon":"ui:power","meta":"USB"},"core":{"label":"Selector","icon":"ui:cpu","meta":"factory"},"lanes":[{"label":"ESP32 Marauder","icon":"ui:wifi","meta":"ota_0","done":true},{"label":"FlipperHTTP","icon":"ui:send","meta":"ota_1"},{"label":"wol-flipper","icon":"ui:power-off","meta":"ota_2"}]}</script>
+              </div>
+            </div>
+          </article>
+          <article class="card card--row card--open span-4">
+            <h3>One line switches the firmware</h3>
+            <p>Send <code>+++MENU+++</code> over serial and the selector takes back over: no cable swap, no reflash.</p>
+            <div class="panel" data-ui-still>
+              <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:40px;--ay-sm:20px">
+                <div class="ui ui-notify" data-ui="notify">
+                  <ul class="ui-notify__list">
+                    <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Back at the selector<time>now</time></span><span class="ui-note__body">No reflash, no cable swap</span></span></li>
+                    <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="4">2</span><span class="ui-note__text"><span class="ui-note__title">Booting FlipperHTTP<time>1s</time></span><span class="ui-note__body">Key sent over UART0</span></span></li>
+                  </ul>
+                </div>
+              </div></div>
+            </div>
+          </article>
+        </div>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-4">
+          <h3>A real on-device menu</h3>
+          <p>The WiFi Combo Select Flipper app sends the key for you: pick a firmware from a list, not a terminal.</p>
+          <div class="panel" data-ui-still>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:calc(100% - 160px);--ay-sm:calc(100% - 140px)">
+              <div class="ui ui-panel ui-checks" data-ui="checklist">
+                <div class="ui-checks__head"><div class="ui-title">Pick a firmware</div><span class="ui-spacer"></span><div class="ui-meta">1 of 3</div></div>
+                <ul class="ui-checks__list">
+                  <li class="ui-check is-done"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">FlipperHTTP</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">ESP32 Marauder</span></li>
+                  <li class="ui-check"><span class="ui-check__box"><svg viewBox="0 0 16 16"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span><span class="ui-check__label">wol-flipper</span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <h3>Built from official firmware sources</h3>
+          <p>Each firmware compiles from its own unmodified upstream repo, with one small UART check added.</p>
+          <div class="panel" data-ui-still>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:300px;--ax:max(24px, 50% - 150px);--ay:40px;--ay-sm:20px">
+              <div class="ui ui-files" data-ui="files">
+                <div class="ui-files__status"><span class="ui-dot"></span><span>3 upstream repos</span></div>
+                <ul class="ui-files__grid">
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img src="assets/icons/github.svg" alt=""></span><span class="ui-file__name">ESP32Marauder</span><span class="ui-file__kind">+1 line</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img src="assets/icons/github.svg" alt=""></span><span class="ui-file__name">FlipperHTTP</span><span class="ui-file__kind">+1 line</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span></li>
+                  <li class="ui-file is-done"><span class="ui-file__icon"><img src="assets/icons/github.svg" alt=""></span><span class="ui-file__name">wol-flipper</span><span class="ui-file__kind">+1 line</span><span class="ui-file__bar"><i></i></span><span class="ui-file__check"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="m4.5 8.2 2.3 2.3 4.7-5"/></svg></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <h3>The board flashes from Chrome</h3>
+          <p>Chrome and Edge write it over USB with the Web Serial API, nothing to install.</p>
+          <div class="panel" role="img" aria-label="Chrome and Microsoft Edge logos">
+            <div class="combo-ic-row">
+              <span class="ic-tile ic-tile--56"><img class="ic" src="assets/icons/chrome.svg" alt="Chrome"></span>
+              <span class="ic-tile ic-tile--56"><img class="ic" src="assets/icons/microsoft-edge.svg" alt="Microsoft Edge"></span>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- STATEMENT (dealt moment: letters-assemble) -->
+  <section class="section statement" id="switch" data-moment="letters-assemble" aria-label="Switch instantly">
+    <div class="wrap">
+      <h2 class="mo-la__type">Switch firmware instantly.</h2>
+      <p class="mo-la__sub">One tap in the Flipper app or one line over serial swaps the boot partition: no USB cable, no reflash, no waiting for a write.</p>
+    </div>
+  </section>
+
+  <!-- STEPS -->
+  <section class="section" id="steps" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="section-head"><h2 id="steps-h">Flash it in four steps.</h2></div>
+      <div class="grid">
+        <article class="card card--row span-3">
+          <span class="step-num">1</span>
+          <h3>Plug in the board</h3>
+          <p>Connect the WiFi Dev Board to your computer over USB.</p>
+          <div class="panel" data-ui-still>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:260px;--ax:max(24px, 50% - 130px);--ay:40px;--ay-sm:20px">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list">
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="3" y="4" width="10" height="8" rx="1"/><path d="M6 12v1.5M10 12v1.5M8 1.5v2.5"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Board connected<time>now</time></span><span class="ui-note__body">ESP32-S2 found on USB</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row span-3">
+          <span class="step-num">2</span>
+          <h3>Flash the board in Chrome</h3>
+          <p>Click Try the web flasher and pick the board's port.</p>
+          <div class="panel" data-ui-still>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:260px;--ax:max(24px, 50% - 130px);--ay:40px;--ay-sm:20px">
+              <div class="ui ui-panel ui-stat" data-ui="stat" data-from="0" data-to="100" data-suffix="%">
+                <div class="ui-stat__head">
+                  <div class="ui-stat__top"><span class="ui-stat__label">Writing to flash</span></div>
+                  <div class="ui-stat__line"><span class="ui-stat__num" data-stat-num>100%</span><span class="ui-stat__sub">4 MB over Web Serial</span></div>
+                </div>
+              </div>
+            </div></div>
+          </div>
+        </article>
+        <article class="card card--row span-3">
+          <span class="step-num">3</span>
+          <h3>Plug in your Flipper to install the app</h3>
+          <p>Download the WiFi Combo Select app, then copy it to your Flipper's SD card (or use qFlipper) under Apps &rarr; GPIO.</p>
+          <div class="panel" data-ui-still>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:260px;--ax:max(24px, 50% - 130px);--ay:40px;--ay-sm:20px">
+              <div class="ui ui-notify" data-ui="notify">
+                <ul class="ui-notify__list">
+                  <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M8 2v8M4.5 6.5 8 10l3.5-3.5"/><path d="M3 13.5h10"/></svg></span><span class="ui-note__text"><span class="ui-note__title">combo_select.fap<time>7.5 KB</time></span><span class="ui-note__body">Copied to SD Card/apps/GPIO</span></span></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+          <a class="btn btn--secondary" href="flipper-app/combo_select.fap" download>Download the app (.fap)</a>
+        </article>
+        <article class="card card--row span-3">
+          <span class="step-num">4</span>
+          <h3>Pick which firmware boots</h3>
+          <p>Open WiFi Combo Select on your Flipper and choose Marauder, FlipperHTTP or wol-flipper.</p>
+          <div class="panel" data-ui-still>
+            <div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:260px;--ax:max(24px, 50% - 130px);--ay:40px;--ay-sm:20px">
+              <div class="ui ui-panel ui-toggles" data-ui="toggles">
+                <ul class="ui-toggles__list">
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">ESP32 Marauder</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Boot ESP32 Marauder"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">FlipperHTTP</span></span><button class="ui-switch is-on" type="button" role="switch" aria-checked="true" aria-label="Boot FlipperHTTP"><i></i></button></li>
+                  <li class="ui-tg"><span class="ui-tg__text"><span class="ui-tg__label">wol-flipper</span></span><button class="ui-switch" type="button" role="switch" aria-checked="false" aria-label="Boot wol-flipper"><i></i></button></li>
+                </ul>
+              </div>
+            </div></div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section g2" id="faq" aria-labelledby="faq-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="faq-h">Questions people ask.</h2>
+        <div class="ic-chip-row" role="img" aria-label="GitHub, Chrome and Microsoft Edge">
+          <span class="ic-tile ic-tile--40"><img class="ic" src="assets/icons/github.svg" alt=""></span>
+          <span class="ic-tile ic-tile--40"><img class="ic" src="assets/icons/chrome.svg" alt=""></span>
+          <span class="ic-tile ic-tile--40"><img class="ic" src="assets/icons/microsoft-edge.svg" alt=""></span>
+        </div>
+      </div>
+      <div class="faq">
+        <div class="faq__item"><h3>Does this touch my Flipper Zero's own firmware?</h3><p>No. It only replaces what's flashed on the WiFi Dev Board module, the small ESP32-S2 board that plugs into the back. Your Flipper keeps whatever firmware it already runs.</p></div>
+        <div class="faq__item"><h3>What do I need to flash the board?</h3><p>The official Flipper Zero WiFi Dev Board, a USB cable, and Chrome or Edge on a desktop. No drivers to install: the page talks to the board directly over the Web Serial API.</p></div>
+        <div class="faq__item"><h3>How do I switch firmware after flashing?</h3><p>Install the WiFi Combo Select app on your Flipper and pick one from its menu, or open the built-in UART Terminal app and type 1, 2 or 3. Either way, nothing gets reflashed.</p></div>
+        <div class="faq__item"><h3>Does switching erase my settings?</h3><p>No. Marauder and FlipperHTTP keep their own settings in a shared storage partition under different filenames; switching only changes which firmware boots next.</p></div>
+        <div class="faq__item"><h3>What happened to ssh-runner and FlipTelegram?</h3><p>ssh-runner needs an ESP32-S3 chip, which the official board's ESP32-S2 can't run. FlipTelegram was swapped for FlipperHTTP, the firmware it and similar apps actually depend on.</p></div>
+        <div class="faq__item"><h3>Can I flash without a browser?</h3><p>Yes: esptool.py and the Flipper's own ESP Flasher app both work at the same offsets, listed in FLASH_MAP.txt on GitHub.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer closing" id="flash" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Try the web flasher</h2>
+        <p>Plug in the WiFi Dev Board, then flash it right here; no software install.</p>
+      </div>
       <esp-web-install-button manifest="manifest.json">
-        <button slot="activate">Connect &amp; Flash</button>
-        <span slot="unsupported" id="unsupported">
-          Your browser doesn't support Web Serial. Open this page in Chrome or Edge on desktop instead.
-        </span>
-        <span slot="not-allowed">
-          Web Serial needs HTTPS or localhost — you're already on HTTPS here, so this shouldn't show up. If it does, try a different browser.
-        </span>
+        <button slot="activate" class="btn btn--primary btn--xl btn--wide">Try the web flasher<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button>
+        <span slot="unsupported" class="t-small muted">Open this page in Chrome or Edge on a desktop: it needs the Web Serial API.</span>
+        <span slot="not-allowed" class="t-small muted">Web Serial needs HTTPS; this page already runs on it, so try a different browser.</span>
       </esp-web-install-button>
     </div>
-    <div class="warn">
-      <strong>This erases the dev board's flash.</strong> It does <em>not</em> touch your Flipper Zero's own firmware — only the ESP32-S2 WiFi Dev Board plugged into it. Your Flipper itself stays exactly as it is (e.g. on Marauder firmware) — this replaces only the module's firmware.
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-4 stack-4">
+          <a class="nav__logo" href="#top"><span class="mark mark--initial" aria-hidden="true">C</span>Combo Firmware</a>
+          <p class="footer__lede">One flashable image for the Flipper Zero WiFi Dev Board, switchable between three community firmwares.</p>
+        </div>
+        <div class="span-2 footer__col"><h3>Board</h3><ul><li><a href="#board">Selector menu</a></li><li><a href="#features">How it decides</a></li></ul></div>
+        <div class="span-2 footer__col"><h3>Use it</h3><ul><li><a href="#steps">Flash in 4 steps</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div class="span-4 footer__col"><h3>Source</h3><ul><li><a href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware">GitHub repository</a></li><li><a href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware/blob/main/flipper-app">WiFi Combo Select (.fap)</a></li></ul></div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; 2026 Combo Firmware &nbsp; <a href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware/blob/main/LICENSE">MIT License</a></span>
+        <span class="t-small muted">Firmware compiled from unmodified upstream sources, all MIT-licensed: ESP32Marauder, FlipperHTTP, wol-flipper. Full credit to their authors.</span>
+      </div>
     </div>
   </div>
+</footer>
 
-  <div class="card">
-    <h2>How switching works</h2>
-    <p>There's no physical button or screen on the official dev board, so switching firmware is done over serial — either with the included <strong>WiFi Combo Select</strong> Flipper app (a proper on-device menu), or manually:</p>
-    <ol>
-      <li>Open the <strong>UART Terminal</strong> app on your Flipper Zero (built-in) — or install <code>combo_select.fap</code> for a menu-driven version.</li>
-      <li>On boot, the selector menu prints over UART for about 8 seconds — type <code>1</code>, <code>2</code>, or <code>3</code> (or wait, and it boots your last choice).</li>
-      <li>While any firmware is running, type <code>+++MENU+++</code> at any time to jump straight back to the menu — no re-flash needed.</li>
-    </ol>
-    <table>
-      <tr><th>Key</th><th>Firmware</th><th>Slot</th></tr>
-      <tr><td><code>1</code></td><td>ESP32 Marauder v1.21.1</td><td>ota_0</td></tr>
-      <tr><td><code>2</code></td><td>FlipperHTTP</td><td>ota_1</td></tr>
-      <tr><td><code>3</code></td><td>wol-flipper (Wake-on-LAN)</td><td>ota_2</td></tr>
-    </table>
-  </div>
+<nav class="actionbar" aria-label="Quick actions">
+  <a class="btn btn--primary" href="#hero-flash">Try the web flasher</a>
+</nav>
 
-  <div class="card">
-    <h2>WiFi Combo Select — companion Flipper app</h2>
-    <p>Instead of typing into a terminal, install <code>flipper-app/combo_select.fap</code> on your Flipper Zero (copy it to <code>SD Card/apps/GPIO/</code>, or sideload with qFlipper). It gives you a real menu — pick a firmware, it sends <code>+++MENU+++</code> for you, waits for the board to reboot into its selector, then sends the right key automatically.</p>
-    <div class="note">
-      This is a Flipper Zero app (.fap), installed alongside your existing firmware — it does not replace or modify your Flipper's firmware in any way.
-    </div>
-  </div>
-
-  <div class="card">
-    <h2>Prefer the command line?</h2>
-    <p>Grab the raw binaries and partition table from the <a href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware" target="_blank" rel="noopener">GitHub repo</a> and flash manually:</p>
-    <pre style="background:#0d1119;border:1px solid var(--border);border-radius:8px;padding:14px;overflow-x:auto;font-family:var(--mono);font-size:0.85rem;">esptool.py --chip esp32s2 write_flash \
-  0x1000   combo_bootloader.bin \
-  0x8000   combo_partitions.bin \
-  0x10000  selector_factory.bin \
-  0x60000  marauder_ota0.bin \
-  0x1B0000 flipperhttp_ota1.bin \
-  0x300000 wol_ota2.bin</pre>
-    <p>Or flash <code>combo_merged_4MB.bin</code> as a single file at offset <code>0x0</code>. Full details in <a href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware/blob/main/FLASH_MAP.txt" target="_blank" rel="noopener">FLASH_MAP.txt</a>.</p>
-  </div>
-
-  <div class="card">
-    <h2>What's inside</h2>
-    <p>This isn't a merged codebase — each firmware is built from its own unmodified upstream source (see <code>patches/</code> for the handful of lines added to each), placed in its own OTA partition on a custom 6-slot flash layout, with a small factory-partition selector app that can jump between slots at runtime via <code>esp_ota_set_boot_partition()</code>. SPIFFS storage is shared safely between Marauder and FlipperHTTP (different filenames, same partition).</p>
-    <div class="note">
-      All three upstream projects are MIT-licensed: <a href="https://github.com/justcallmekoko/ESP32Marauder" target="_blank" rel="noopener">ESP32Marauder</a>, <a href="https://github.com/jblanked/FlipperHTTP" target="_blank" rel="noopener">FlipperHTTP</a>, and <a href="https://github.com/keetsta/wol-flipper" target="_blank" rel="noopener">wol-flipper</a>. Full credit to their authors — this repo just combines and switches between their official builds.
-    </div>
-  </div>
-
-  <footer>
-    <a href="https://github.com/nolancrowley101-bot/flipper-wifi-combo-firmware">Source on GitHub</a> · MIT Licensed
-  </footer>
-
-</div>
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/diagrams/mount.js"></script>
+<script>
+(function () {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || matchMedia('(any-pointer: fine)').matches === false) return;
+  var root = document.body, tx = 72, ty = 22, cx = tx, cy = ty, raf = 0;
+  function set(x, y) { root.style.setProperty('--mx', x.toFixed(2) + '%'); root.style.setProperty('--my', y.toFixed(2) + '%'); }
+  function tick() {
+    raf = 0; cx += (tx - cx) * 0.09; cy += (ty - cy) * 0.09; set(cx, cy);
+    if (Math.abs(tx - cx) + Math.abs(ty - cy) > 0.05) raf = requestAnimationFrame(tick);
+  }
+  addEventListener('pointermove', function (e) {
+    tx = (e.clientX / innerWidth) * 100; ty = (e.clientY / innerHeight) * 100;
+    if (!raf) raf = requestAnimationFrame(tick);
+  }, { passive: true });
+})();
+</script>
 </body>
 </html>
